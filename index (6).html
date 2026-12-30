@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sevex — مكتبة الملفات الدراسية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-hover: #f8fafc;
+      --border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Navbar */
+    .navbar {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav-container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28);
+    }
+
+    .brand-text h1 {
+      font-family: 'Inter', 'Cairo', sans-serif;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1.1;
+    }
+
+    .brand-text span {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-ghost:hover {
+      background: var(--primary-soft);
+      border-color: #bfdbfe;
+      color: var(--primary);
+    }
+
+    /* Main Content */
+    .container {
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+      flex: 1;
+    }
+
+    /* Search & Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+      max-width: 440px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 42px 12px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-main);
+      outline: none;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+    }
+
+    .search-icon {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    /* Breadcrumb */
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .breadcrumb button {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .breadcrumb button:hover {
+      background: var(--primary-soft);
+    }
+
+    .breadcrumb .current {
+      color: var(--text-main);
+      font-family: 'Inter', 'Cairo', sans-serif;
+    }
+
+    /* Folders Grid (Drive Style) */
+    .folders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .folder-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .folder-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: #cbd5e1;
+    }
+
+    .folder-card:active {
+      transform: translateY(0);
+    }
+
+    .folder-icon-wrap {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .folder-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .folder-name {
+      font-family: 'Inter', 'Cairo', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      direction: ltr;
+      text-align: right;
+    }
+
+    .folder-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .chevron {
+      color: #94a3b8;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .folder-card:hover .chevron {
+      transform: translateX(-3px);
+      color: var(--primary);
+    }
+
+    /* Subject File View */
+    .file-view {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .file-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+    }
+
+    .back-btn:hover {
+      background: var(--surface-hover);
+      border-color: #cbd5e1;
+    }
+
+    .file-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .file-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 220px;
+      flex: 1;
+    }
+
+    .file-badge-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: #fef2f2;
+      color: #dc2626;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 1px solid #fee2e2;
+    }
+
+    .file-details h2 {
+      font-family: 'Inter', 'Cairo', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .file-details p {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .file-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-download {
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+      padding: 12px 22px;
+      border-radius: 13px;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+      transition: all 0.2s ease;
+    }
+
+    .btn-download:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-preview {
+      background: var(--primary-soft);
+      color: var(--primary);
+      text-decoration: none;
+      padding: 12px 18px;
+      border-radius: 13px;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #dbeafe;
+      transition: all 0.2s ease;
+    }
+
+    .btn-preview:hover {
+      background: #dbeafe;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+      font-weight: 600;
+      display: none;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 18px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 20px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      transition: all 0.28s ease;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 600px) {
+      .folders-grid {
+        grid-template-columns: 1fr;
+      }
+      .file-card {
+        padding: 18px;
+      }
+      .file-actions {
+        width: 100%;
+      }
+      .btn-download, .btn-preview {
+        flex: 1;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="brand" onclick="goHome()">
+        <div class="brand-icon">S</div>
+        <div class="brand-text">
+          <h1>Sevex</h1>
+          <span>مكتبة المواد الدراسية</span>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button class="btn-ghost" onclick="copySiteLink()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+          نسخ الرابط
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="container">
+    <div class="toolbar">
+      <div class="breadcrumb" id="breadcrumb">
+        <span class="current">ملفاتي (7 مواد)</span>
+      </div>
+
+      <div class="search-box" id="searchWrapper">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input type="text" id="searchInput" placeholder="ابحث عن اسم المادة..." oninput="renderFolders()" />
+      </div>
+    </div>
+
+    <!-- Folders View -->
+    <section id="foldersView">
+      <div class="folders-grid" id="foldersGrid"></div>
+      <div class="empty-state" id="emptyState">لا توجد مادة بهذا الاسم</div>
+    </section>
+
+    <!-- Single Subject File View -->
+    <section id="fileView" class="file-view">
+      <button class="back-btn" onclick="goHome()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m9 18 6-6-6-6"/>
+        </svg>
+        رجوع لكل المواد
+      </button>
+
+      <div class="file-card" id="fileCard"></div>
+    </section>
+  </main>
+
+  <footer>Sevex Study Drive</footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ============================================================
+    // إعدادات الـ 7 مواد — تأكد إن أسماء الملفات هنا مطابقة لأسماء
+    // الملفات اللي هترفعها جنب ملف index.html على GitHub / Vercel
+    // ============================================================
+    const SUBJECTS = [
+      {
+        id: "micro",
+        name: "Micro",
+        subtitle: "Microbiology",
+        fileName: "micro.pdf",
+        downloadName: "Sevex-Micro.pdf",
+        color: "#2563eb",
+        bg: "#eff6ff"
+      },
+      {
+        id: "pharma",
+        name: "Pharma",
+        subtitle: "Pharmacology",
+        fileName: "pharma.pdf",
+        downloadName: "Sevex-Pharma.pdf",
+        color: "#7c3aed",
+        bg: "#f5f3ff"
+      },
+      {
+        id: "anatomy",
+        name: "Anatomy + Embryo",
+        subtitle: "Anatomy & Embryology",
+        fileName: "anatomy.pdf",
+        downloadName: "Sevex-Anatomy-Embryo.pdf",
+        color: "#dc2626",
+        bg: "#fef2f2"
+      },
+      {
+        id: "para",
+        name: "Para",
+        subtitle: "Parasitology",
+        fileName: "para.pdf",
+        downloadName: "Sevex-Para.pdf",
+        color: "#059669",
+        bg: "#ecfdf5"
+      },
+      {
+        id: "histo",
+        name: "Histo",
+        subtitle: "Histology",
+        fileName: "histo.pdf",
+        downloadName: "Sevex-Histo.pdf",
+        color: "#d97706",
+        bg: "#fffbeb"
+      },
+      {
+        id: "physio",
+        name: "Physio",
+        subtitle: "Physiology",
+        fileName: "physio.pdf",
+        downloadName: "Sevex-Physio.pdf",
+        color: "#0891b2",
+        bg: "#ecfeff"
+      },
+      {
+        id: "patho",
+        name: "Patho",
+        subtitle: "Pathology",
+        fileName: "patho.pdf",
+        downloadName: "Sevex-Patho.pdf",
+        color: "#e11d48",
+        bg: "#fff1f2"
+      }
+    ];
+
+    const foldersGrid = document.getElementById("foldersGrid");
+    const foldersView = document.getElementById("foldersView");
+    const fileView = document.getElementById("fileView");
+    const fileCard = document.getElementById("fileCard");
+    const breadcrumb = document.getElementById("breadcrumb");
+    const searchInput = document.getElementById("searchInput");
+    const searchWrapper = document.getElementById("searchWrapper");
+    const emptyState = document.getElementById("emptyState");
+
+    function renderFolders() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = SUBJECTS.filter(s =>
+        s.name.toLowerCase().includes(q) || s.subtitle.toLowerCase().includes(q)
+      );
+
+      foldersGrid.innerHTML = "";
+      emptyState.style.display = filtered.length === 0 ? "block" : "none";
+
+      filtered.forEach(subject => {
+        const card = document.createElement("div");
+        card.className = "folder-card";
+        card.onclick = () => openSubject(subject.id);
+        card.innerHTML = `
+          <div class="folder-icon-wrap" style="background: ${subject.bg}; color: ${subject.color};">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/>
+            </svg>
+          </div>
+          <div class="folder-info">
+            <div class="folder-name">${subject.name}</div>
+            <div class="folder-meta">ملف واحد جاهز للتحميل</div>
+          </div>
+          <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+        `;
+        foldersGrid.appendChild(card);
+      });
+    }
+
+    function openSubject(id) {
+      const subject = SUBJECTS.find(s => s.id === id);
+      if (!subject) return;
+
+      foldersView.style.display = "none";
+      searchWrapper.style.display = "none";
+      fileView.classList.add("active");
+
+      breadcrumb.innerHTML = `
+        <button onclick="goHome()">ملفاتي</button>
+        <span>/</span>
+        <span class="current">${subject.name}</span>
+      `;
+
+      fileCard.innerHTML = `
+        <div class="file-left">
+          <div class="file-badge-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="8" y1="13" x2="16" y2="13"/>
+              <line x1="8" y1="17" x2="13" y2="17"/>
+            </svg>
+          </div>
+          <div class="file-details">
+            <h2>${subject.name} — ${subject.fileName}</h2>
+            <p>${subject.subtitle} • اضغط تحميل لحفظ الملف مباشرة</p>
+          </div>
+        </div>
+        <div class="file-actions">
+          <a class="btn-preview" href="./${subject.fileName}" target="_blank" rel="noopener">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            معاينة
+          </a>
+          <a class="btn-download" href="./${subject.fileName}" download="${subject.downloadName}" onclick="showToast('جاري تحميل ملف ${subject.name}...')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            تحميل الملف
+          </a>
+        </div>
+      `;
+
+      window.history.replaceState(null, "", "#" + subject.id);
+    }
+
+    function goHome() {
+      fileView.classList.remove("active");
+      foldersView.style.display = "block";
+      searchWrapper.style.display = "block";
+      breadcrumb.innerHTML = `<span class="current">ملفاتي (${SUBJECTS.length} مواد)</span>`;
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+
+    function copySiteLink() {
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        showToast("تم نسخ رابط الموقع بنجاح");
+      }).catch(() => {
+        showToast("انسخ الرابط من شريط العنوان بالأعلى");
+      });
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    // تشغيل الصفحة ودعم فتح مادة مباشرة بالرابط
+    renderFolders();
+    const initialHash = window.location.hash.replace("#", "");
+    if (initialHash && SUBJECTS.some(s => s.id === initialHash)) {
+      openSubject(initialHash);
+    }
+  </script>
+</body>
+</html>
